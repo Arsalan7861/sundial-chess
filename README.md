@@ -18,6 +18,8 @@ You can play against the computer at three levels, against a friend on the same 
 
 Choose **A friend online**, then **Invite a friend**, and send your friend the link. They open it and the game begins.
 
+Each of you can write a name. Your friend sees it, and you can change it during the game with the pencil next to it.
+
 In a downloaded file you get a 10-character code instead of a link. Your friend opens the game and pastes the code. Both of you need the same version.
 
 There is no server of its own. The two pages exchange messages through free public MQTT services (HiveMQ, EMQX and shiftr.io), encrypted with a key made from the code, which is also the last part of the link. Anyone who has the code or the link can open the game, so send it only to your friend. These services promise nothing about being available, so the game uses all three at once.

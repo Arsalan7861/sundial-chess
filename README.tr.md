@@ -18,6 +18,8 @@ Bilgisayara karşı üç zorlukta, aynı bilgisayarda bir arkadaşınla ya da on
 
 **Online arkadaşım**ı, sonra **Arkadaşını davet et**i seç ve linki arkadaşına gönder. Arkadaşın linki açınca oyun başlar.
 
+İkiniz de adınızı yazabilirsiniz. Adını arkadaşın görür; oyun sırasında yanındaki kalemle değiştirebilirsin.
+
 İndirilen dosyada link yerine 10 karakterlik bir kod çıkar. Arkadaşın oyunu açıp kodu yapıştırır. İkinizde de aynı sürüm olmalı.
 
 Oyunun kendi sunucusu yok. İki sayfa, herkese açık ücretsiz MQTT servisleri (HiveMQ, EMQX ve shiftr.io) üzerinden mesajlaşır. Mesajlar koddan üretilen bir anahtarla şifrelenir; kod, linkin son kısmıdır. Kodu ya da linki bilen herkes oyunu açabilir, o yüzden yalnızca arkadaşına gönder. Bu servisler kesintisiz çalışma sözü vermediği için oyun üçünü birden kullanır.

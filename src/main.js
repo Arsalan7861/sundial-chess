@@ -578,7 +578,8 @@ const WORTH = [0, 1, 3, 3, 5, 9, 0], GLYPH = ['', '♟', '♞', '♝', '♜', '�
 const looksOn = () => app.foe === 'friend' || (app.foe === 'online' && !net.seat), whoOf = side => looksOn() ? side > 0 ? 'white' : 'black' : side === app.side ? 'you' : app.foe === 'online' ? 'friend' : 'computer';  // a player, by the name the words know them under
 function drawPlayer(box, side) { // who sits here, whose turn it is, and what they have taken
   const g = app.game, taken = g.undo.map(u => u.taken).filter(p => p * side < 0).map(Math.abs).sort((a, b) => b - a), lead = side * g.board.reduce((n, p) => n + Math.sign(p) * WORTH[Math.abs(p)], 0);
-  box.classList.toggle('turn', g.side === side && !app.over); const [who, won] = box.children; who.textContent = W.seat(whoOf(side), app.foe); who.className = side > 0 ? 'white' : 'black';
+  box.classList.toggle('turn', g.side === side && !app.over); const [who, won] = box.children, [label, pen] = who.children, mine = app.foe === 'online' && net.seat !== 0 && side === app.side; label.textContent = nameOf(side) || W.seat(whoOf(side), app.foe); who.className = side > 0 ? 'white' : 'black';
+  pen.hidden = !mine; if (mine) { pen.title = W.rename; pen.lastChild.textContent = myName ? '' : W.addName; if (myName) pen.setAttribute('aria-label', W.rename); else pen.removeAttribute('aria-label'); }
   won.replaceChildren(...taken.map(t => { const i = document.createElement('i'); i.textContent = GLYPH[t]; return i; }), ...(lead > 0 ? [Object.assign(document.createElement('b'), { textContent: '+' + lead })] : [])); won.setAttribute('aria-label', taken.length ? W.taken(taken) : W.noneTaken); box.classList.toggle('none', !taken.length && lead <= 0);
 }
 let listed = '';
@@ -589,7 +590,7 @@ function refresh() {
   const key = app.names.join(); if (key !== listed || !key) { listed = key; const row = (n, i) => { const e = document.createElement('span'); e.textContent = W.san(n); if (i === app.names.length - 1) e.className = 'last'; return e; };
     $('moves').replaceChildren(...app.names.reduce((rows, n, i) => { if (i % 2 === 0) { const li = document.createElement('li'); li.append(`${i / 2 + 1}.`); rows.push(li); } rows.at(-1).append(row(n, i)); return rows; }, [])); $('moves').scrollTop = $('moves').scrollHeight; $('moves').scrollLeft = $('moves').scrollWidth; }
   if (app.over) return say('', '');
-  const last = app.names.at(-1), two = looksOn(), who = two ? W.toMove(me) : mine ? W.yourMove : online ? W.friendsMove : W.thinking;
+  const last = app.names.at(-1), two = looksOn(), who = two ? W.toMove(me) : mine ? W.yourMove : online ? W.friendsMove() : W.thinking;
   const said = online && net.trouble ? W[net.trouble === 'awayTimed' && app.paused ? 'away' : net.trouble] : online && asking() ? W.asked[net.ask.what] : app.word ? W[app.word] : ''; if (app.paused) return say(W.paused, said || (online ? W.pausedOnline : W.pausedHere)); if (said) return say(g.inCheck() && mine ? W.youInCheck : who, said);
   if (app.hint) return say(W.tryMove(W.san(g.name(app.hint))), W.tryNote(Math.abs(g.board[S.from(app.hint)]), sqName(S.from(app.hint)), sqName(S.to(app.hint))));
   if (claim) return say(g.inCheck() && mine && !two ? W.youInCheck : who, W.canClaim[claim]);
@@ -671,7 +672,7 @@ addEventListener('pointerdown', e => { if (!$('audio').contains(e.target)) showM
 for (const n of ['pointerup', 'keyup']) addEventListener(n, () => { if (sound.on) sound.start(); }, { once: true });  // browsers allow sound only after a first touch
 $('fresh').onclick = () => { if (app.foe !== 'online' && !app.over) save(); leaveTable(); title(); }; $('again').onclick = () => app.foe === 'online' ? rematch() : begin({ foe: app.foe, side: app.side, limit: app.limit / 60000 }); $('look').onclick = () => { $('ending').hidden = true; document.body.classList.remove('over'); document.body.classList.add('looking'); setBoard(); refresh(); orbit.enabled = true; tween(calm ? 1 : 900, k => { view.eclipse = 1 - k; paintWorld(); }); goHome(1400); say(verdict()[0]); endNote(); $('stop').focus({ preventScroll: true }); };
 const showResult = () => { document.body.classList.remove('looking'); document.body.classList.add('over'); $('ending').hidden = false; say('', ''); endNote(); goHome(calm ? 0 : 700); $('lapse').focus({ preventScroll: true }); };
-const chosen = n => document.querySelector(`input[name=${n}]:checked`).value; const syncSide = () => { $('side').hidden = chosen('foe') === 'friend'; $('enter').hidden = chosen('foe') !== 'online'; $('play').textContent = chosen('foe') === 'online' ? W.invite : W.play; }; $('foe').onchange = syncSide;
+const chosen = n => document.querySelector(`input[name=${n}]:checked`).value; const syncSide = () => { $('side').hidden = chosen('foe') === 'friend'; $('enter').hidden = $('me').hidden = chosen('foe') !== 'online'; $('play').textContent = chosen('foe') === 'online' ? W.invite : W.play; }; $('foe').onchange = syncSide;
 $('play').onclick = () => { const c = { foe: chosen('foe'), side: +chosen('side'), limit: +chosen('limit') }; store.set('choice', c); if (c.foe === 'online') openTable(newId(), c.side, c.limit); else begin(c); };
 const savedGame = () => { const g = store.get('game'); return g?.v === 2 && Array.isArray(g.moves) && g.moves.length ? g : null; };
 $('resume').onclick = () => { const n = savedNet(); if (n) return openTable(n.id); const g = savedGame(); if (g) begin(g); };
@@ -681,7 +682,7 @@ const verdict = () => { const e = app.end; if (!e) return ['', '']; const text =
 async function finishGame() {
   const { result, why } = app.over, g = app.game, turn = app.turn;
   app.end = { why, winner: !result ? '' : looksOn() || (result !== app.side && app.foe !== 'online') ? result > 0 ? 'white' : 'black' : whoOf(result), moves: Math.ceil(g.undo.length / 2), side: g.side, late: whoOf(app.out), quit: whoOf(app.quit) };
-  app.busy = true; if (app.foe !== 'online') store.set('game', null); say('', ''); $('plea').hidden = true; document.body.classList.add('over'); $('undo').disabled = false; await wait(500); if (turn !== app.turn) return; sound.end(); if (why !== 'mate') goHome(calm ? 0 : 900);
+  app.busy = true; if (app.foe !== 'online') store.set('game', null); say('', ''); $('plea').hidden = $('rename').hidden = true; document.body.classList.add('over'); $('undo').disabled = false; await wait(500); if (turn !== app.turn) return; sound.end(); if (why !== 'mate') goHome(calm ? 0 : 900);
   if (why === 'mate') { const s = g.kingSq(g.side), a = shadowAngle(view.hour), c = camera.aspect < .9 ? 21 : 13.5; tween(calm ? 1 : 2600, k => { view.eclipse = k; paintWorld(); }); await flyTo({ az: Math.atan2(-Math.cos(a), -Math.sin(a)), pol: 1.45, dist: c }, 3000, at(s).multiplyScalar(.6).setY(camera.aspect < .9 ? .2 : .55)); if (turn !== app.turn) return; const king = pieces.get(s); if (king) { king.visible = false; wakeShadows = true; sound.sand(); crumble(king, new THREE.Vector3(-Math.cos(a), 0, -Math.sin(a))); } await wait(900); } else if (why === 'clock') { sandClock.shatter(app.out); await wait(1900); } else await wait(700);
   if (turn !== app.turn) return; $('endTitle').textContent = verdict()[0]; endNote(); $('ending').hidden = false; $('lapse').focus({ preventScroll: true }); if (app.foe === 'online') pull();
 }
@@ -706,11 +707,17 @@ const packTime = ms => { const n = Math.min(262143, Math.round(ms / 100)); retur
 function replay(text) { const g = new S.Game(), out = []; for (const t of text.match(/.{3}/g) ?? []) { const m = g.outcome() ? undefined : unpack(g, t); if (m === undefined) return null; g.make(m); out.push(m); } return out; }
 // The game's code goes into the address, so that a reload or a bookmark comes back to it. A page shown from inside another app has no address of its own to change.
 const mark = hash => { if (!/^(https?|file):$/.test(location.protocol)) return; try { location.hash = hash; } catch { /* the game goes on without it */ } };
-const net = { room: null, tries: 0, since: 0, fault: false, id: null, seat: 0, t: 0, round: 0, moves: '', clock: '', flag: 0, quit: 0, draw: '', halt: 0, turnAt: 0, held: 0, limit: null, back: 0, ask: null, asks: 0, answered: 0, friend: null, old: false, playing: false, trouble: '', met: -1, step: false, rival: '', beat: Date.now(), upAt: 0, down: null };
+const net = { room: null, tries: 0, since: 0, fault: false, id: null, seat: 0, t: 0, round: 0, moves: '', clock: '', flag: 0, quit: 0, draw: '', halt: 0, turnAt: 0, held: 0, limit: null, back: 0, ask: null, asks: 0, answered: 0, names: { 1: '', '-1': '' }, friend: null, old: false, playing: false, trouble: '', met: -1, step: false, rival: '', beat: Date.now(), upAt: 0, down: null };
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const mySide = () => (net.seat || 1) * (net.round % 2 ? -1 : 1);           // sides swap every round
+// Names. A player may write one; the other page shows it, by seat, and the sentences use the friend's. One that comes from another page is cut to
+// a short line of ordinary signs before it is shown anywhere.
+const plain = v => typeof v === 'string' ? [...v.slice(0, 200).normalize('NFC').replace(/\s+/g, ' ').replace(/\p{C}/gu, '').replace(/(\p{M}{2})\p{M}+/gu, '$1').trim()].slice(0, 16).join('').trim() : '';
+let myName = plain(store.get('name')); const nameOf = side => app.foe !== 'online' ? '' : net.seat && side === app.side ? myName : net.names[side * (net.round % 2 ? -1 : 1)];
+const call = () => { SundialWords.names.friend = net.seat ? net.names[-net.seat] : ''; };
+function rename(v) { const n = plain(v); if (n === myName) return; myName = n; store.set('name', n); if (net.id) publish(); if (app.mode === 'play') refresh(); }
 const tab = { get() { try { return JSON.parse(sessionStorage.getItem('sundial.net2')); } catch { return null; } }, set(v) { try { sessionStorage.setItem('sundial.net2', JSON.stringify(v)); } catch { /* no storage: the friend's page still has the game */ } } };
-const keepNet = () => { if (!net.id) return; const v = { id: net.id, seat: net.seat, t: net.t, round: net.round, moves: net.moves, clock: net.clock, flag: net.flag, quit: net.quit, draw: net.draw, halt: net.halt, turnAt: net.turnAt, held: net.held, limit: net.limit, back: net.back, ask: net.ask, asks: net.asks, answered: net.answered, at: Date.now() }; tab.set(v); store.set('net2', v); };
+const keepNet = () => { if (!net.id) return; const v = { id: net.id, seat: net.seat, t: net.t, round: net.round, moves: net.moves, clock: net.clock, flag: net.flag, quit: net.quit, draw: net.draw, halt: net.halt, turnAt: net.turnAt, held: net.held, limit: net.limit, back: net.back, ask: net.ask, asks: net.asks, answered: net.answered, names: net.names, at: Date.now() }; tab.set(v); store.set('net2', v); };
 const savedNet = () => { const v = tab.get() ?? store.get('net2'); return v?.id && v.moves && Date.now() - v.at < 3 * 864e5 ? v : null; };
 // What another page says about itself is checked before anything uses it.
 const text = v => typeof v === 'string' && v.length < 3600 && /^(?:[\w-]{3})*$/.test(v), side3 = v => [1, 0, -1].includes(v), count = v => Number.isInteger(v) && v >= 0 && v < 1e6;
@@ -719,7 +726,7 @@ function tidy(g) {
   if (g && typeof g === 'object' && g.id === net.id && Number.isInteger(g.v) && g.v !== 4 && !net.old) { net.old = true; setTimeout(lobby); }  // a friend with the game as it was before, or as it will be
   if (!g || typeof g !== 'object' || g.v !== 4 || !/^[a-z0-9]{6,12}$/.test(g.id) || !side3(g.seat) || !Number.isFinite(g.t) || !Number.isInteger(g.round) || g.round < 0 || g.round > 999 || !text(g.moves)) return null;
   if (!(g.limit === null || LIMITS.includes(g.limit)) || !text(g.clock) || g.clock.length !== (g.limit ? g.moves.length : 0) || !side3(g.flag) || !side3(g.quit) || !DRAWS.includes(g.draw) || !count(g.halt) || !count(g.back) || !count(g.no) || !(g.ask === null || (Array.isArray(g.ask) && g.ask.length === 3 && count(g.ask[0]) && count(g.ask[1]) && ASKS.includes(g.ask[2]))) || !(g.run >= 0 && g.run < 1e9)) return null;
-  const out = { id: g.id, seat: g.seat, t: g.t, round: g.round, moves: g.moves, clock: g.clock, limit: g.limit, flag: g.flag, quit: g.quit, draw: g.draw, halt: g.halt, run: g.run, back: g.back, ask: g.ask, no: g.no };
+  const out = { id: g.id, seat: g.seat, t: g.t, round: g.round, moves: g.moves, clock: g.clock, limit: g.limit, flag: g.flag, quit: g.quit, draw: g.draw, halt: g.halt, run: g.run, back: g.back, ask: g.ask, no: g.no, name: plain(g.name) };
   return Object.defineProperty(out, 'at', { value: Date.now() });  // when it came; not listed, so that two copies of the same news still compare as equal
 }
 /* Clocks online. Each page keeps its own player's time and the friend's page follows it. So what a friend says of a turn's
@@ -729,7 +736,7 @@ const runOf = f => f.run + (f.limit && f.moves && !f.flag && !f.quit && !f.draw 
 const outage = run => { const d = net.down, now = Date.now(); return d ? Math.max(0, (net.upAt ? d[1] : now) - Math.max(d[0], now - run)) : 0; };
 const turnOf = f => f.moves.length / 3 % 2 ? -1 : 1, owed = f => { const run = runOf(f); return !net.seat || turnOf(f) !== net.seat * (f.round % 2 ? -1 : 1) ? run : Math.min(run, outage(run)); };
 const others = () => (net.room?.peers() ?? []).filter(o => o.g.id === net.id);
-const publish = () => net.room?.set(() => ({ v: 4, id: net.id, seat: net.seat, t: net.t, round: net.round, moves: net.moves, clock: net.clock, limit: net.limit, flag: net.flag, quit: net.quit, draw: net.draw, halt: net.halt, run: app.foe === 'online' ? spent() : 0, back: net.back, ask: asking() ? [net.ask.k, net.ask.to, net.ask.what] : null, no: net.answered }));
+const publish = () => net.room?.set(() => ({ v: 4, id: net.id, seat: net.seat, t: net.t, round: net.round, moves: net.moves, clock: net.clock, limit: net.limit, flag: net.flag, quit: net.quit, draw: net.draw, halt: net.halt, run: app.foe === 'online' ? spent() : 0, back: net.back, ask: asking() ? [net.ask.k, net.ask.to, net.ask.what] : null, no: net.answered, name: myName }));
 async function connect() {
   const id = net.id, turn = ++net.tries; hangUp(); net.since = Date.now(); lobby(); setTimeout(() => { if (turn === net.tries) lobby(); }, 12000);
   try { const room = await SundialRoom.open(id, { check: tidy, changed: () => { if (turn === net.tries && net.room) settle(); } }); if (turn !== net.tries || net.id !== id) return room.close(); net.room = room; publish(); settle(); }
@@ -745,11 +752,11 @@ function fret() {
 
 function openTable(id, side = 0, limit = null) {
   const old = [tab.get(), store.get('net2')].find(v => v?.id === id), kept = tab.get()?.id === id; if (app.mode !== 'title') title();
-  Object.assign(net, { id, seat: side || old?.seat || 0, t: kept ? old.t : Date.now(), round: old?.round ?? 0, moves: old?.moves ?? '', clock: old?.clock ?? '', flag: old?.flag ?? 0, quit: old?.quit ?? 0, draw: old?.draw ?? '', halt: old?.halt ?? 0, turnAt: old?.turnAt ?? 0, held: old?.held ?? 0, limit: old?.limit ?? limit, back: old?.back ?? 0, ask: old?.ask?.what ? old.ask : null, asks: old?.asks ?? 0, answered: old?.answered ?? 0, friend: null, playing: false, trouble: '', met: -1, step: false, rival: '', upAt: 0, down: [Number.isFinite(old?.at) ? old.at : Date.now(), Date.now()] });
+  Object.assign(net, { id, seat: side || old?.seat || 0, t: kept ? old.t : Date.now(), round: old?.round ?? 0, moves: old?.moves ?? '', clock: old?.clock ?? '', flag: old?.flag ?? 0, quit: old?.quit ?? 0, draw: old?.draw ?? '', halt: old?.halt ?? 0, turnAt: old?.turnAt ?? 0, held: old?.held ?? 0, limit: old?.limit ?? limit, back: old?.back ?? 0, ask: old?.ask?.what ? old.ask : null, asks: old?.asks ?? 0, answered: old?.answered ?? 0, names: { 1: plain(old?.names?.[1]), '-1': plain(old?.names?.[-1]) }, friend: null, playing: false, trouble: '', met: -1, step: false, rival: '', upAt: 0, down: [Number.isFinite(old?.at) ? old.at : Date.now(), Date.now()] });
   if (!replay(net.moves) || net.clock.length !== (net.limit ? net.moves.length : 0)) wipe(); document.body.classList.add('wait'); mark('game-' + id); keepNet(); sound.start(); connect();
 }
 const wipe = () => Object.assign(net, { moves: '', clock: '', flag: 0, quit: 0, draw: '', halt: 0, turnAt: 0, held: 0, back: 0, ask: null });
-function leaveTable() { if (!net.id) return; hangUp(); net.tries++; Object.assign(net, { id: null, seat: 0, moves: '', friend: null, playing: false, trouble: '' }); document.body.classList.remove('wait'); mark(''); }
+function leaveTable() { if (!net.id) return; hangUp(); net.tries++; Object.assign(net, { id: null, seat: 0, moves: '', names: { 1: '', '-1': '' }, friend: null, playing: false, trouble: '' }); call(); document.body.classList.remove('wait'); mark(''); }
 function lobby() {
   if (!net.id || net.playing) return; const mine = net.seat !== 0, on = net.room?.connected(); $('lobbyTitle').textContent = net.fault ? W.notConnected : mine ? W.inviteTitle : W.finding;
   $('lobbyNote').textContent = net.fault ? W.fault : !mine ? W.keepOpen : PAGE ? W.sendLink : W.sendCode;
@@ -765,7 +772,7 @@ function settle() {
   if (seat && all.some(o => o.g.seat === seat && !(net.playing && o.peer === net.rival) && (further(o.g, net) || (!further(net, o.g) && o.g.t < net.t)))) seat = 0;
   if (!seat && !net.playing) { const w = all.some(o => o.g.seat === 1), b = all.some(o => o.g.seat === -1); if (w !== b) seat = w ? -1 : 1; else if (!w && all.length && all.every(o => me < o.peer)) seat = 1; }
   const moved = seat !== net.seat; if (moved) { net.seat = seat; net.t = Date.now(); keepNet(); publish(); }
-  const seated = all.filter(o => seat ? o.g.seat === -seat : o.g.seat).sort((a, b) => a.g.t - b.g.t || b.order - a.order); net.friend = seated[0] ?? null; if (seat && net.friend) net.rival = net.friend.peer; fret();  // after a reload the newer of two copies is the live one
+  const seated = all.filter(o => seat ? o.g.seat === -seat : o.g.seat).sort((a, b) => a.g.t - b.g.t || b.order - a.order); net.friend = seated[0] ?? null; if (seat && net.friend) net.rival = net.friend.peer; const were = net.names[1] + '\n' + net.names[-1]; for (const o of seat ? seated.slice(0, 1) : [...seated].reverse()) net.names[o.g.seat] = o.g.name; call(); if (were !== net.names[1] + '\n' + net.names[-1]) { keepNet(); if (net.playing && app.mode === 'play' && !moved) refresh(); } fret();  // after a reload the newer of two copies is the live one
   if (net.friend && (!net.playing || (moved && app.mode === 'play'))) { net.limit ??= net.friend.g.limit ?? 0; catchUp(net.friend.g); return seatDown(); }
   lobby(); if (net.playing) { pull(); weigh(); }
 }
@@ -846,6 +853,9 @@ function rematch() { net.round++; wipe(); keepNet(); if (net.friend) catchUp(net
 let copied = 0; $('copy').onclick = async () => { const done = t => { $('copy').textContent = t; clearTimeout(copied); copied = setTimeout(() => { copied = 0; lobby(); }, 2200); }; try { await navigator.clipboard.writeText($('link').value); done(W.copied); } catch { $('link').select(); done(W.copyKeys); } };
 $('back').onclick = () => { leaveTable(); title(); };
 const fromHash = () => { const id = /^#game-([a-z0-9]{6,12})$/.exec(location.hash)?.[1]; if (id && id !== net.id) openTable(id); return !!id; }; addEventListener('hashchange', fromHash);
+$('myName').value = myName; $('myName').onchange = () => { rename($('myName').value); $('myName').value = myName; };
+for (const b of document.querySelectorAll('.rename')) b.onclick = () => { $('rename').hidden = !$('rename').hidden; $('newName').value = myName; $('newName').focus(); };
+const named = () => { $('rename').hidden = true; canvas.focus({ preventScroll: true }); }; $('rename').onsubmit = e => { e.preventDefault(); rename($('newName').value); $('myName').value = myName; named(); }; $('rename').onkeydown = e => { if (e.key === 'Escape') named(); };
 $('code').oninput = () => { $('codeNote').textContent = ''; };
 $('enter').onsubmit = e => { e.preventDefault(); const t = $('code').value.trim().toLowerCase(), id = (/#game-([a-z0-9]{6,12})$/.exec(t) ?? /^([a-z0-9]{6,12})$/.exec(t))?.[1]; if (!id) { $('codeNote').textContent = W.badCode; return $('code').focus(); } $('code').value = ''; openTable(id); };
 addEventListener('pagehide', () => { if (app.mode === 'play' && app.foe !== 'online' && !app.over) save(); keepNet(); net.room?.close(); }); addEventListener('pageshow', e => { if (e.persisted && net.id) connect(); });
@@ -864,7 +874,7 @@ let titleT = 0;
 function titleCam(dt) { titleT += dt; const narrow = camera.aspect < .9; const c = { az: -1.42 + (calm ? 0 : Math.sin(titleT * .045) * .5), pol: narrow ? 1.33 : 1.36, dist: narrow ? 31 : 21 }; orbit.target.set(0, .4, 0); applyCam(c);
   const w = canvas.clientWidth, h = canvas.clientHeight; camera.setViewOffset(w, h, narrow ? 0 : -w * .17, narrow ? h * .24 : -h * .13, w, h); }
 function title() {
-  $('promo').hidden = true; app.turn++; asked++; tweens.clear(); flying = false; grab = null; Object.assign(app, { mode: 'title', game: new S.Game('r2q1rk1/ppp2ppp/2n1bn2/2bpp3/4P3/2PP1N2/PPBN1PPP/R1BQ1RK1 w - - 0 1'), picked: -1, moves: [], busy: false, over: null, hint: null, paused: false, word: '' }); $('plea').hidden = true; document.body.className = net.id ? 'title wait' : 'title'; $('ending').hidden = true; orbit.enabled = false; view.eclipse = 0; view.inset = 0; view.hour = 5.75; playSide = 1; setBoard(); paintWorld(); resize(); titleCam(0);
+  $('promo').hidden = true; app.turn++; asked++; tweens.clear(); flying = false; grab = null; Object.assign(app, { mode: 'title', game: new S.Game('r2q1rk1/ppp2ppp/2n1bn2/2bpp3/4P3/2PP1N2/PPBN1PPP/R1BQ1RK1 w - - 0 1'), picked: -1, moves: [], busy: false, over: null, hint: null, paused: false, word: '' }); $('plea').hidden = $('rename').hidden = true; document.body.className = net.id ? 'title wait' : 'title'; $('ending').hidden = true; orbit.enabled = false; view.eclipse = 0; view.inset = 0; view.hour = 5.75; playSide = 1; setBoard(); paintWorld(); resize(); titleCam(0);
   offers();
 }
 function offers() { const g = savedGame(), n = savedNet(); $('resume').hidden = !(n || g); $('resume').textContent = n ? W.resumeOnline : W.resume; syncSide(); }
