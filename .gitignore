@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+.claude/
+.playwright-mcp/
+# made by "node build.js test"
+test/quiet.html
+test/no-speaker.html
+test/two-tabs.html

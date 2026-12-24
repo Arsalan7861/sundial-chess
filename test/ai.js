@@ -1,0 +1,11 @@
+const S = require('../src/engine.js'), AI = require('../src/ai.js'), assert = require('assert'); let n = 0;
+const test = (name, f) => { try { f(); n++; } catch (e) { console.log('FAIL', name, '\n  ', e.message); process.exitCode = 1; } };
+const best = (fen, depth = 6) => { AI.forget(); const g = new S.Game(fen), c = AI.choose(g, 'fierce', { time: 5000, depth, noise: .001 }); return g.name(c.move); };
+test('takes a free queen', () => assert.equal(best('4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1'), 'Rxd5'));
+test('mate in one', () => assert.equal(best('6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1'), 'Ra8#'));
+test('mate in two', () => { AI.forget(); const g = new S.Game('7k/8/8/8/8/8/R7/1R4K1 w - - 0 1'); let k = 0; while (!g.outcome() && k++ < 5) g.make(AI.choose(g, 'fierce', { time: 1500, noise: .001 }).move); assert.equal(g.outcome()?.why, 'mate'); assert(k <= 3, k + ' plies'); });
+test('does not leave its queen hanging', () => { const g = new S.Game('rnb1kbnr/pppp1ppp/8/4p1q1/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq - 0 3'); AI.forget(); g.make(AI.choose(g, 'fierce', { time: 1500, noise: .001 }).move); assert(!g.legal().some(m => Math.abs(g.board[S.to(m)]) === S.Q)); });
+test('scores fit the table', () => { AI.forget(); const g = new S.Game(); for (let k = 0; k < 60 && !g.outcome(); k++) g.make(AI.choose(g, 'fierce', { time: 15 }).move); assert(AI.cacheRange() <= 30000); });
+test('every reply is legal, all levels', () => { for (const lv in AI.LEVELS) for (let q = 0; q < 3; q++) { const g = new S.Game(); for (let i = 0; i < 60 && !g.outcome(); i++) { const m = AI.choose(g, lv, { time: 25 }).move; assert(g.legal().includes(m)); g.make(m); } } });
+test('thinking leaves the position alone', () => { const g = new S.Game(), k = () => [g.keyLo(), g.keyHi(), g.keys.length, [...g.board].join()].join('|'), a = k(); AI.choose(g, 'fierce', { time: 300 }); assert.equal(k(), a); });
+console.log(n, 'computer-player tests passed');

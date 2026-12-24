@@ -1,0 +1,18 @@
+// Every word key used by the page and the game exists in both languages, both languages have the same keys of the same kind, and every function gives whole text.
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), rd = f => fs.readFileSync(path.join(root, 'src', f), 'utf8');
+const doc = { documentElement: {}, querySelectorAll: () => [], getElementById: () => null }, W = new Function('document', 'navigator', 'localStorage', rd('words.js') + ';return SundialWords;')(doc, { language: 'tr-TR' }, { getItem: () => null });
+const bad = [], { en, tr } = W; if (doc.documentElement.lang !== 'tr') bad.push('browser language not followed');
+const same = (a, b, at) => { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[k], y = b[k]; if (typeof x !== typeof y) bad.push(at + k + ' differs in kind or is missing'); else if (typeof x === 'object') same(x, y, at + k + '.'); else if (typeof x === 'string' && (!x.trim() || !y.trim())) bad.push(at + k + ' is empty'); else if (typeof x === 'function' && x.length !== y.length) bad.push(at + k + ' takes other arguments'); } }; same(en, tr, '');
+for (const m of rd('page.html').matchAll(/data-(t|label|hint|tip)="([^"]*)"/g)) if (typeof en[m[2]] !== 'string') bad.push('page asks for ' + m[2]);
+const main = rd('main.js'), used = new Set([...main.matchAll(/\bW\.([A-Za-z0-9]+)/g)].map(m => m[1])); for (const k of used) if (!(k in en)) bad.push('game asks for ' + k);
+for (const k of [...main.matchAll(/(?:app\.word = |back: |draw: |pause: |resume: )'([a-zA-Z]+Refused|you[A-Z]\w+|friend[A-Z]\w+|computer\w+|inTime|gone)'/g)].map(m => m[1]).concat('lost', 'away', 'awayTimed', 'gone')) if (typeof en[k] !== 'string') bad.push('message ' + k);
+const page = new Set([...rd('page.html').matchAll(/data-(?:t|label|hint|tip)="([^"]*)"/g)].map(m => m[1])); for (const k of Object.keys(en)) if (!used.has(k) && !page.has(k) && !main.includes(`'${k}'`) && !['title', 'slow', 'noMoves'].includes(k)) bad.push('never used: ' + k);
+const twice = src => { const seen = new Set(), out = []; let depth = 0; for (const m of src.replace(/`(?:[^`\\]|\\.)*`|'(?:[^'\\]|\\.)*'/g, '0').matchAll(/[{(\[]|[})\]]|([\w]+):/g)) { if (m[1]) { if (!depth) { if (seen.has(m[1])) out.push(m[1]); seen.add(m[1]); } } else depth += '{(['.includes(m[0]) ? 1 : -1; if (depth < 0) break; } return out; };
+for (const part of rd('words.js').split(/\n    return \{/).slice(1)) for (const k of twice(part)) bad.push('given twice: ' + k);
+const show = (n, f) => console.log(n.padEnd(14), f(en), ' | ', f(tr));
+for (const w of ['you', 'friend', 'computer', 'white', 'black']) { show('played ' + w, L => L.played(w, L.san('Nxf3+'))); show('wins', L => L.wins(w)); show('resigned', L => L.resigned(w)); show('time', L => L.outOfTime(w)); show('time draw', L => L.outOfTimeDraw(w)); show('seat', L => L.seat(w, 'steady')); }
+for (let r = 1; r < 9; r++) show('hint ' + r, L => L.tryNote((r - 1) % 6 + 1, 'e' + r, 'd' + (9 - r)));
+for (const s of ['e4', 'Ke2', 'Qxh7#', 'Rad1', 'Bb5+', 'Nbxd7', 'exd8=Q+', 'bxa1=N', 'O-O-O']) show('san ' + s, L => L.san(s));
+for (let p = 1; p < 7; p++) show('piece', L => L.Piece(p) + ', ' + L.stuck(p)); show('square', L => L.square('e4', -4, true) + ' / ' + L.square('e5', 0, false)); show('taken', L => L.taken([5, 1]));
+show('plea', L => L.plea(L.san('Nf3'), 'e5')); show('plea', L => L.plea(L.san('Nf3'), undefined)); for (const s of [1, -1]) show('side', L => [L.toMove(s), L.inCheck(s), L.stalemate(s), L.lapseNote(12, s)].join(' / ')); show('mate', L => L.mate(23));
+console.log(bad.length ? 'FAULTS\n  ' + bad.join('\n  ') : 'no faults; ' + Object.keys(en).length + ' entries in each language'); process.exit(bad.length ? 1 : 0);
