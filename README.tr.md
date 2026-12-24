@@ -8,15 +8,19 @@ Dev bir güneş saatinin üstünde 3D satranç. Oyun ilerledikçe güneş yer de
 
 ## Oyna
 
-[sundial.html](sundial.html) dosyasını indir (indirme düğmesi sayfanın sağ üstünde) ve tarayıcıda aç. Kurulum yok. Three.js ve yazı tipleri internetten geldiği için bağlantı gerekiyor.
+**[arsalan7861.github.io/sundial-chess](https://arsalan7861.github.io/sundial-chess/)**
+
+İstersen [sundial.html](sundial.html) dosyasını indirip (indirme düğmesi sayfanın sağ üstünde) tarayıcıda da açabilirsin. Kurulum yok. Three.js ve yazı tipleri internetten geldiği için iki durumda da bağlantı gerekiyor.
 
 Bilgisayara karşı üç zorlukta, aynı bilgisayarda bir arkadaşınla ya da online oynayabilirsin. Oyun Türkçe ve İngilizce. Dört dünyası ve kendi müzikleri var; biten oyunu hızlı tekrar olarak izleyebilirsin.
 
 ### Online
 
-**Online arkadaşım**ı, sonra **Arkadaşını davet et**i seç ve 10 karakterlik kodu arkadaşına gönder. Arkadaşın aynı dosyayı açıp kodu yapıştırır. İkinizde de `sundial.html` dosyasının aynı sürümü olmalı.
+**Online arkadaşım**ı, sonra **Arkadaşını davet et**i seç ve linki arkadaşına gönder. Arkadaşın linki açınca oyun başlar.
 
-Oyunun kendi sunucusu yok. İki sayfa, herkese açık ücretsiz MQTT servisleri (HiveMQ, EMQX ve shiftr.io) üzerinden mesajlaşır. Mesajlar koddan üretilen bir anahtarla şifrelenir. Kodu bilen herkes oyunu açabilir, o yüzden kodu yalnızca arkadaşına gönder. Bu servisler kesintisiz çalışma sözü vermediği için oyun üçünü birden kullanır.
+İndirilen dosyada link yerine 10 karakterlik bir kod çıkar. Arkadaşın oyunu açıp kodu yapıştırır. İkinizde de aynı sürüm olmalı.
+
+Oyunun kendi sunucusu yok. İki sayfa, herkese açık ücretsiz MQTT servisleri (HiveMQ, EMQX ve shiftr.io) üzerinden mesajlaşır. Mesajlar koddan üretilen bir anahtarla şifrelenir; kod, linkin son kısmıdır. Kodu ya da linki bilen herkes oyunu açabilir, o yüzden yalnızca arkadaşına gönder. Bu servisler kesintisiz çalışma sözü vermediği için oyun üçünü birden kullanır.
 
 ## Kurallar
 

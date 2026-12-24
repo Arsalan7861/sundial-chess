@@ -8,15 +8,19 @@ Chess in 3D on a giant sundial. As the game goes on, the sun moves and the shado
 
 ## Play
 
-Download [sundial.html](sundial.html) (the download button is at the top right of its page) and open it in a browser. There is nothing to install. It needs an internet connection, because Three.js and the fonts are loaded from the web.
+**[arsalan7861.github.io/sundial-chess](https://arsalan7861.github.io/sundial-chess/)**
+
+You can also download [sundial.html](sundial.html) (the download button is at the top right of its page) and open it in a browser. There is nothing to install. Either way it needs an internet connection, because Three.js and the fonts are loaded from the web.
 
 You can play against the computer at three levels, against a friend on the same computer, or against a friend online. The game is in English and Turkish, has four worlds and its own music, and shows a finished game again as a time lapse.
 
 ### Online
 
-Choose **A friend online**, then **Invite a friend**, and send your friend the 10-character code. They open the same file and paste the code. Both of you need the same version of `sundial.html`.
+Choose **A friend online**, then **Invite a friend**, and send your friend the link. They open it and the game begins.
 
-There is no server of its own. The two pages exchange messages through free public MQTT services (HiveMQ, EMQX and shiftr.io), encrypted with a key made from the code. Anyone who has the code can open the game, so send it only to your friend. These services promise nothing about being available, so the game uses all three at once.
+In a downloaded file you get a 10-character code instead of a link. Your friend opens the game and pastes the code. Both of you need the same version.
+
+There is no server of its own. The two pages exchange messages through free public MQTT services (HiveMQ, EMQX and shiftr.io), encrypted with a key made from the code, which is also the last part of the link. Anyone who has the code or the link can open the game, so send it only to your friend. These services promise nothing about being available, so the game uses all three at once.
 
 ## Rules
 
@@ -58,3 +62,4 @@ This builds the game and runs the tests that need no browser. `npm run test:play
 | `src/music.js` | Music, made while it plays |
 | `src/words.js` | All text, in both languages |
 | `src/page.html`, `src/style.css` | Page and layout |
+| `index.html` | Sends the short address of the site on to `sundial.html` |
