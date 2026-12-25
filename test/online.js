@@ -1,7 +1,9 @@
 // The table for two, against three pretend MQTT services and a pretend clock: outages, sleep, reloads, strangers.
 const vm = require('vm'), assert = require('assert'), code = require('./source.js')('room');
 let now = 1e12, seq = 0, timers = new Map(); const later = (f, ms, every) => { timers.set(++seq, { at: now + Math.max(1, ms), f, every }); return seq; };
-const breathe = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r)); };
+// Encryption takes real time, and on a busy machine more of it. The pretend clock stands still until all of it is done.
+let sealing = 0; const counted = f => (...a) => { sealing++; return f(...a).finally(() => { sealing--; }); }, subtle = Object.fromEntries(['digest', 'importKey', 'deriveKey', 'deriveBits', 'encrypt', 'decrypt'].map(k => [k, counted(crypto.subtle[k].bind(crypto.subtle))])), secure = { subtle, getRandomValues: a => crypto.getRandomValues(a) };
+const breathe = async () => { for (let i = 0; i < 6; i++) { do await new Promise(r => setImmediate(r)); while (sealing); } };
 async function run(ms) { const end = now + ms; await breathe(); for (;;) { const next = [...timers].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, t] = next; now = Math.max(now, t.at); if (t.every) t.at = now + t.every; else timers.delete(id); t.f(); await breathe(); } now = end; }
 
 // A small MQTT service of its own: it reads the bytes independently of the client.
@@ -25,7 +27,7 @@ const fail = (host, up) => { const s = [...services].find(([h]) => h.includes(ho
 
 function laptop(plain = false) {  // plain: a page the browser does not count as secure, so it gets random numbers but no encryption of its own
   const on = {}, me = { offline: false, sockets: [], fire: n => (on[n] ?? []).forEach(f => f()) }, addEventListener = (n, f) => (on[n] ??= []).push(f), removeEventListener = (n, f) => { on[n] = (on[n] ?? []).filter(g => g !== f); };
-  const box = { TextEncoder, TextDecoder, Uint8Array, Uint32Array, DataView, crypto: plain ? { getRandomValues: a => crypto.getRandomValues(a) } : crypto, URL, Date: { now: () => now }, setTimeout: (f, ms) => later(f, ms), clearTimeout: id => timers.delete(id), setInterval: (f, ms) => later(f, ms, ms), clearInterval: id => timers.delete(id), addEventListener, removeEventListener, document: { visibilityState: 'visible', addEventListener, removeEventListener }, WebSocket: class { constructor(u) { const s = new Socket(u, me); me.sockets.push(s); return s; } } };
+  const box = { TextEncoder, TextDecoder, Uint8Array, Uint32Array, DataView, crypto: plain ? { getRandomValues: a => crypto.getRandomValues(a) } : secure, URL, Date: { now: () => now }, setTimeout: (f, ms) => later(f, ms), clearTimeout: id => timers.delete(id), setInterval: (f, ms) => later(f, ms, ms), clearInterval: id => timers.delete(id), addEventListener, removeEventListener, document: { visibilityState: 'visible', addEventListener, removeEventListener }, WebSocket: class { constructor(u) { const s = new Socket(u, me); me.sockets.push(s); return s; } } };
   box.globalThis = box; vm.createContext(box); me.Room = vm.runInContext(code + ';SundialRoom', box); return me;
 }
 const check = g => g && typeof g.moves === 'string' ? { moves: g.moves } : null;
