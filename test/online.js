@@ -1,5 +1,5 @@
 // The table for two, against three pretend MQTT services and a pretend clock: outages, sleep, reloads, strangers.
-const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert'), code = fs.readFileSync(path.join(__dirname, '../src/room.js'), 'utf8');
+const vm = require('vm'), assert = require('assert'), code = require('./source.js')('room');
 let now = 1e12, seq = 0, timers = new Map(); const later = (f, ms, every) => { timers.set(++seq, { at: now + Math.max(1, ms), f, every }); return seq; };
 const breathe = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r)); };
 async function run(ms) { const end = now + ms; await breathe(); for (;;) { const next = [...timers].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, t] = next; now = Math.max(now, t.at); if (t.every) t.at = now + t.every; else timers.delete(id); t.f(); await breathe(); } now = end; }

@@ -1,5 +1,5 @@
 // Standard chess, checked against published move counts and known positions.
-const S = require('../src/engine.js'), { Game } = S, assert = require('assert');
+const S = require('../src/logic/engine.js').default, { Game } = S, assert = require('assert');
 const sq = n => n.charCodeAt(0) - 97 + (n.charCodeAt(1) - 49) * 8, uci = m => 'abcdefgh'[S.from(m) & 7] + ((S.from(m) >> 3) + 1) + 'abcdefgh'[S.to(m) & 7] + ((S.to(m) >> 3) + 1);
 const play = (g, ...ms) => { for (const t of ms) { const m = g.legal().find(m => uci(m) === t); assert(m !== undefined, 'illegal ' + t); g.make(m); } return g; };
 let n = 0; const test = (name, f) => { try { f(); n++; } catch (e) { console.log('FAIL', name, '\n  ', e.message); process.exitCode = 1; } };

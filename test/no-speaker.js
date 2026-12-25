@@ -1,4 +1,4 @@
-// Runs before the game in test/no-speaker.html: sound is made as it is for a player, but sent to no device, so a test can measure it in silence.
+// Runs before the game in test/scene.js: sound is made as it is for a player, but sent to no device, so a test can measure it in silence.
 // If the browser cannot do that, no sound is made at all.
 { const Real = window.AudioContext, join = AudioNode.prototype.connect; window.webkitAudioContext = undefined;
   window.AudioContext = Real && class extends Real {

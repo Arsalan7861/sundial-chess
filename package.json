@@ -1,11 +1,29 @@
 {
   "name": "sundial-chess",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "A 3D chess game on a giant sundial, in one HTML file, with online play",
+  "engines": { "node": ">=20.19" },
+  "type": "module",
+  "description": "A 3D chess game on a giant sundial, with online play",
   "scripts": {
-    "build": "node build.js",
-    "test": "node build.js test && node test/all.js",
-    "test:players": "node build.js test && node test/players.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node test/all.js",
+    "test:players": "vite build && node test/players.js",
+    "test:scene": "vite build && node test/scene.js"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@fontsource/marcellus": "5.3.1",
+    "@react-three/fiber": "9.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.4.0",
+    "playwright": "1.65.1",
+    "vite": "8.4.6"
   }
 }

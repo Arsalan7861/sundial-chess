@@ -12,6 +12,7 @@ button.main{background:var(--sun)}button.main:hover{background:var(--sun2,#ffc24
 :focus-visible{outline:3px solid #16202c;outline-offset:2px;box-shadow:0 0 0 2px #fff}
 [hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:10px}
+#root{display:contents}
 #stage{position:relative;overflow:hidden}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .26s}#view:focus-visible{outline:0;box-shadow:none}
 #panel{position:absolute;right:16px;top:16px;bottom:16px;width:300px;display:flex;flex-direction:column;padding:20px 18px 16px;border-radius:10px;background:var(--paper);color:#16202c}

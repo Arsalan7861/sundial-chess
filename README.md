@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-Chess in 3D on a giant sundial. As the game goes on, the sun moves and the shadows of the pieces turn with it. The whole game is one HTML file.
+Chess in 3D on a giant sundial. As the game goes on, the sun moves and the shadows of the pieces turn with it. It is made with React and Three.js.
 
 ![A game after eight moves, with sand clocks behind the board](docs/screenshot.jpg)
 
@@ -10,7 +10,7 @@ Chess in 3D on a giant sundial. As the game goes on, the sun moves and the shado
 
 **[arsalan7861.github.io/sundial-chess](https://arsalan7861.github.io/sundial-chess/)**
 
-You can also download [sundial.html](sundial.html) (the download button is at the top right of its page) and open it in a browser. There is nothing to install. Either way it needs an internet connection, because Three.js and the fonts are loaded from the web.
+It runs in the browser, on computers and phones. There is nothing to install.
 
 You can play against the computer at three levels, against a friend on the same computer, or against a friend online. The game is in English and Turkish, has four worlds and its own music, and shows a finished game again as a time lapse.
 
@@ -20,7 +20,7 @@ Choose **A friend online**, then **Invite a friend**, and send your friend the l
 
 Each of you can write a name. Your friend sees it, and you can change it during the game with the pencil next to it.
 
-In a downloaded file you get a 10-character code instead of a link. Your friend opens the game and pastes the code. Both of you need the same version.
+Your friend can also type the 10-character code at the end of the link on their own start screen. If your two pages come from versions that don't understand each other, the game says so and asks you both to reload.
 
 There is no server of its own. The two pages exchange messages through free public MQTT services (HiveMQ, EMQX and shiftr.io), encrypted with a key made from the code, which is also the last part of the link. Anyone who has the code or the link can open the game, so send it only to your friend. These services promise nothing about being available, so the game uses all three at once.
 
@@ -41,27 +41,31 @@ There is no extra time per move, and touching a piece does not oblige you to mov
 
 ## Change it
 
-You need Node.js. The game itself has no packages to install.
+You need Node.js 20.19 or newer.
 
 ```bash
-node build.js
+npm install
 ```
-
-This joins the files in `src/` into `sundial.html`.
 
 ```bash
-npm test
+npm run dev
 ```
 
-This builds the game and runs the tests that need no browser. `npm run test:players` plays online between real browser windows; the top of [test/players.js](test/players.js) says what it needs.
+This opens the game at a local address and shows each change as you save it. `npm run build` puts the finished site into `dist/`. Every push to `main` is tested, built and published by [GitHub Actions](.github/workflows/publish.yml).
 
-| File | What it does |
+| Command | What it tests |
 |---|---|
-| `src/engine.js` | Rules |
-| `src/ai.js` | Computer player |
-| `src/room.js` | Online connection and encryption |
-| `src/main.js` | Scene, controls, clocks and the course of a game |
-| `src/music.js` | Music, made while it plays |
-| `src/words.js` | All text, in both languages |
-| `src/page.html`, `src/style.css` | Page and layout |
-| `index.html` | Sends the short address of the site on to `sundial.html` |
+| `npm test` | Rules, computer player, encryption, connection, words and music, without a browser |
+| `npm run test:scene` | The picture: that it rests when nothing moves, uses no more memory after many games, and comes back if the graphics card drops it |
+| `npm run test:players` | Online games between real browser windows |
+
+The last two need a browser: `npx playwright install chromium`. None of the tests make a sound.
+
+| Folder | What is in it |
+|---|---|
+| `src/logic/` | Rules, computer player, online connection and encryption, music, and all text in both languages |
+| `src/game/` | The course of a game: moves, clocks, endings, online play, sound, the four worlds |
+| `src/ui/` | The interface, in React |
+| `src/scene/` | The 3D scene, in React Three Fiber |
+
+The scene draws a picture only when something moves. A few seconds after the last move, the water comes to rest and drawing stops until something happens again.

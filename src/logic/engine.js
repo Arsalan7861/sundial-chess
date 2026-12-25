@@ -218,4 +218,4 @@ const Sundial = (() => {
   }
   return { Game, P, N, B, R, Q, K, LETTERS, START, DRAW_PLIES, EP, CASTLE, DOUBLE, VALUE, from, to, promo, flag, mv };
 })();
-if (typeof module !== 'undefined') module.exports = Sundial;
+export default Sundial;

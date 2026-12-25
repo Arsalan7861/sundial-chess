@@ -1,6 +1,8 @@
-/* The computer player: iterative-deepening alpha-beta over the engine's own rules. Needs Sundial in scope. */
+/* The computer player: iterative-deepening alpha-beta over the engine's own rules. */
+import Sundial from './engine.js';
+
 const SundialAI = (() => {
-  const S = typeof Sundial !== 'undefined' ? Sundial : require('./engine.js');
+  const S = Sundial;
   const { from, to, promo, VALUE } = S;
   const MATE = 30000, INF = 31000,  // INF must fit the 16-bit score table
      SIZE = 1 << 19, MASK = SIZE - 1;
@@ -132,4 +134,4 @@ const SundialAI = (() => {
   const cacheRange = () => { let hi = 0; for (let i = 0; i < SIZE; i++) if (tInfo[i]) hi = Math.max(hi, Math.abs(tScore[i])); return hi; };
   return { probe, cacheRange, choose, LEVELS, MATE, forget() { tLo.fill(0); tHi.fill(0); tInfo.fill(0); history.fill(0); } };
 })();
-if (typeof module !== 'undefined') module.exports = SundialAI;
+export default SundialAI;

@@ -1,4 +1,4 @@
-const S = require('../src/engine.js'), AI = require('../src/ai.js'), assert = require('assert'); let n = 0;
+const S = require('../src/logic/engine.js').default, AI = require('../src/logic/ai.js').default, assert = require('assert'); let n = 0;
 const test = (name, f) => { try { f(); n++; } catch (e) { console.log('FAIL', name, '\n  ', e.message); process.exitCode = 1; } };
 const best = (fen, depth = 6) => { AI.forget(); const g = new S.Game(fen), c = AI.choose(g, 'fierce', { time: 5000, depth, noise: .001 }); return g.name(c.move); };
 test('takes a free queen', () => assert.equal(best('4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1'), 'Rxd5'));

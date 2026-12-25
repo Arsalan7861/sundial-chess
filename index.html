@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sundial chess</title>
-<meta name="description" content="Chess on a stone sundial, far out at sea.">
+<meta name="description" content="Chess on a stone sundial, far out at sea. Play the computer, a friend beside you, or a friend online.">
 <meta property="og:title" content="Sundial chess"><meta property="og:description" content="Chess on a stone sundial, far out at sea.">
-<!-- The short address of the site. The game is in sundial.html; the part after # is the code of an online game and has to go along. -->
-<script>location.replace('sundial.html' + location.hash);</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316202c'/%3E%3Ccircle cx='16' cy='10' r='5' fill='%23f0b23c'/%3E%3Cpath d='M12.500 14h7l2 9h-11zM8 24h16v3H8z' fill='%23f0b23c'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<div id="root"></div>
 <noscript><p>The game needs JavaScript.</p></noscript>
-<p><a href="sundial.html">Sundial chess</a></p>
+<script type="module" src="/src/main.jsx"></script>
+</body>
 </html>

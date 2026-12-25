@@ -135,3 +135,4 @@ const SundialRoom = (() => {
   }
   return { open, soft };
 })();
+export default SundialRoom;

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Dev bir güneş saatinin üstünde 3D satranç. Oyun ilerledikçe güneş yer değiştirir, taşların gölgeleri de onunla döner. Oyunun tamamı tek bir HTML dosyası.
+Dev bir güneş saatinin üstünde 3D satranç. Oyun ilerledikçe güneş yer değiştirir, taşların gölgeleri de onunla döner. React ve Three.js ile yapıldı.
 
 ![Sekiz hamle sonra bir oyun, tahtanın arkasında kum saatleri](docs/screenshot.jpg)
 
@@ -10,7 +10,7 @@ Dev bir güneş saatinin üstünde 3D satranç. Oyun ilerledikçe güneş yer de
 
 **[arsalan7861.github.io/sundial-chess](https://arsalan7861.github.io/sundial-chess/)**
 
-İstersen [sundial.html](sundial.html) dosyasını indirip (indirme düğmesi sayfanın sağ üstünde) tarayıcıda da açabilirsin. Kurulum yok. Three.js ve yazı tipleri internetten geldiği için iki durumda da bağlantı gerekiyor.
+Bilgisayarda ve telefonda, tarayıcıda çalışır. Kurulum yok.
 
 Bilgisayara karşı üç zorlukta, aynı bilgisayarda bir arkadaşınla ya da online oynayabilirsin. Oyun Türkçe ve İngilizce. Dört dünyası ve kendi müzikleri var; biten oyunu hızlı tekrar olarak izleyebilirsin.
 
@@ -20,7 +20,7 @@ Bilgisayara karşı üç zorlukta, aynı bilgisayarda bir arkadaşınla ya da on
 
 İkiniz de adınızı yazabilirsiniz. Adını arkadaşın görür; oyun sırasında yanındaki kalemle değiştirebilirsin.
 
-İndirilen dosyada link yerine 10 karakterlik bir kod çıkar. Arkadaşın oyunu açıp kodu yapıştırır. İkinizde de aynı sürüm olmalı.
+Arkadaşın linkin sonundaki 10 karakterlik kodu kendi başlangıç ekranına da yazabilir. İki sayfa birbirini anlamayan sürümlerdense oyun bunu söyler ve ikinizden de sayfayı yenilemenizi ister.
 
 Oyunun kendi sunucusu yok. İki sayfa, herkese açık ücretsiz MQTT servisleri (HiveMQ, EMQX ve shiftr.io) üzerinden mesajlaşır. Mesajlar koddan üretilen bir anahtarla şifrelenir; kod, linkin son kısmıdır. Kodu ya da linki bilen herkes oyunu açabilir, o yüzden yalnızca arkadaşına gönder. Bu servisler kesintisiz çalışma sözü vermediği için oyun üçünü birden kullanır.
 
@@ -41,16 +41,31 @@ Hamle başına ek süre yok. Bir taşa dokunmak da onu oynamaya zorlamaz.
 
 ## Geliştir
 
-Node.js gerekiyor. Oyunun kuracağı bir paket yok.
+Node.js 20.19 ya da daha yenisi gerekiyor.
 
 ```bash
-node build.js
+npm install
 ```
-
-Bu komut `src/` içindeki dosyaları `sundial.html` olarak birleştirir.
 
 ```bash
-npm test
+npm run dev
 ```
 
-Bu komut oyunu oluşturur ve tarayıcı gerektirmeyen testleri çalıştırır. `npm run test:players` gerçek tarayıcı pencereleri arasında online oynar; ne gerektiği [test/players.js](test/players.js) dosyasının başında yazıyor.
+Bu komut oyunu yerel bir adreste açar ve kaydettiğin her değişikliği hemen gösterir. `npm run build` yayınlanacak siteyi `dist/` klasörüne koyar. `main` dalına gönderilen her değişikliği [GitHub Actions](.github/workflows/publish.yml) test eder, derler ve yayınlar.
+
+| Komut | Neyi test eder |
+|---|---|
+| `npm test` | Tarayıcı olmadan kurallar, bilgisayar oyuncu, şifreleme, bağlantı, metinler ve müzik |
+| `npm run test:scene` | Görüntü: hiçbir şey kıpırdamazken durması, çok oyundan sonra belleğin artmaması, ekran kartı görüntüyü bırakırsa geri gelmesi |
+| `npm run test:players` | Gerçek tarayıcı pencereleri arasında online oyun |
+
+Son ikisi tarayıcı ister: `npx playwright install chromium`. Testlerin hiçbiri ses çıkarmaz.
+
+| Klasör | İçindekiler |
+|---|---|
+| `src/logic/` | Kurallar, bilgisayar oyuncu, online bağlantı ve şifreleme, müzik, iki dildeki bütün metinler |
+| `src/game/` | Oyunun akışı: hamleler, saatler, bitişler, online oyun, ses, dört dünya |
+| `src/ui/` | React ile yazılmış arayüz |
+| `src/scene/` | React Three Fiber ile yazılmış 3D sahne |
+
+Sahne yalnızca bir şey kıpırdarken çizilir. Son hareketten birkaç saniye sonra su durulur ve yeni bir şey olana kadar çizim durur.

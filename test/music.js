@@ -3,8 +3,8 @@
    a buffer, and measures the notes one by one and the mix as the game would hear it. Exits 1 if anything is out of bounds. */
 const fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), option = k => { const i = args.indexOf('--' + k); return i < 0 ? null : args.splice(i, 2)[1]; };
-const wavFolder = option('wav'), minutes = +(option('minutes') || 3), only = option('only'), file = args[0] || path.join(__dirname, '../src/music.js');
-const source = fs.readFileSync(file, 'utf8'), RATE = 24000, dB = x => 20 * Math.log10(Math.max(x, 1e-9)), hz = m => 440 * 2 ** ((m - 69) / 12);
+const wavFolder = option('wav'), minutes = +(option('minutes') || 3), only = option('only'), file = args[0];
+const source = file ? fs.readFileSync(file, 'utf8') : require('./source.js')('music'), RATE = 24000, dB = x => 20 * Math.log10(Math.max(x, 1e-9)), hz = m => 440 * 2 ** ((m - 69) / 12);
 const NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], noteName = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 
 // What the numbers must stay within. A note may cost 6 ms: the game makes one new note at a time, alone between two frames of the scene.

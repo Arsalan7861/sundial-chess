@@ -1,7 +1,7 @@
 // The written-out SHA-256 and AES-GCM in room.js against Node's own, which are the same as a browser's: every answer must match byte for byte.
-const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert'), nodeCrypto = require('crypto');
+const vm = require('vm'), assert = require('assert'), nodeCrypto = require('crypto');
 const box = { TextEncoder, TextDecoder, Uint8Array, Uint32Array, DataView, crypto: globalThis.crypto }; box.globalThis = box; vm.createContext(box);
-const { soft } = vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/room.js'), 'utf8') + ';SundialRoom', box), hex = b => Buffer.from(b).toString('hex'), rnd = n => new Uint8Array(nodeCrypto.randomBytes(n));
+const { soft } = vm.runInContext(require('./source.js')('room') + ';SundialRoom', box), hex = b => Buffer.from(b).toString('hex'), rnd = n => new Uint8Array(nodeCrypto.randomBytes(n));
 (async () => {
   let n = 0;
   assert.equal(hex(soft.sha256(new TextEncoder().encode('abc'))), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');

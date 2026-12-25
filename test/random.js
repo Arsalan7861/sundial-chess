@@ -1,5 +1,5 @@
 // Random games to the end, checking every position. node test/random.js <seed> <games>
-const S = require('../src/engine.js'), { Game } = S, assert = require('assert');
+const S = require('../src/logic/engine.js').default, { Game } = S, assert = require('assert');
 const seed = +process.argv[2] || 1, games = +process.argv[3] || 250;
 let r = 12345 * seed; const rand = k => (((r = Math.imul(r, 1103515245) + 12345 & 0x7fffffff)) >> 7) % k;
 const state = g => JSON.stringify([[...g.board], g.side, g.castle, g.ep, g.half, g.lo, g.hi, g.mg, g.eg, g.phase, g.kings]);

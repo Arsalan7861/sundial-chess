@@ -172,3 +172,4 @@ const SundialMusic = (() => {
   }
   return { play, names: { still: 'Still water', harp: 'Harbour harp', piano: 'Night piano', oud: 'Desert road', box: 'Music box', aurora: 'Northern lights', ember: 'Embers', lotus: 'Lotus pond', none: 'No music' } };
 })();
+export default SundialMusic;
