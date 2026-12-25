@@ -55,7 +55,7 @@ export function open(canvas, { ready, lost, again }) {
       home: rig.home, toKing: rig.toKing, lapse: rig.lapse, title() { view.hour = 5.75; due.sky = true; rig.title(); }, theme: () => tell.world(app.theme), cursor(on) { marks.cursor = on; wake(); },
     });
     const letGo = holdHands(canvas, camera, rig), watch = new ResizeObserver(() => { easel.fit(); wake(); }); watch.observe(canvas); const fit = () => { easel.fit(); wake(); }; addEventListener('resize', fit);
-    let tries = 0; const show = async () => { const mine = ++tries, here = () => mine === tries && !closed; await new Promise(done => { run.tell = done; wake(); }); if (!here()) return; easel.prepare(); easel.gleam.all(); await warmUp(easel); if (!here()) return; run.dark = false; ready(); stir(app.mode === 'title' ? 45000 : undefined); };
+    let tries = 0; const show = async () => { const mine = ++tries, here = () => mine === tries && !closed; await new Promise(done => { run.tell = done; wake(); }); if (!here()) return; easel.prepare(); easel.gleam.all(); await warmUp(easel); if (!here()) return; run.dark = false; ready(); stir(); };
     const gone = e => { e.preventDefault(); tries++; run.dark = true; easel.forget(); lost(); clearTimeout(timer); timer = setTimeout(again, 4000); }, back = () => { clearTimeout(timer); show().catch(fail); };
     canvas.addEventListener('webglcontextlost', gone); canvas.addEventListener('webglcontextrestored', back);
     drop = () => { canvas.removeEventListener('webglcontextlost', gone); canvas.removeEventListener('webglcontextrestored', back); removeEventListener('resize', fit); watch.disconnect(); letGo(); rig.dispose(); easel.dispose(); run.invalidate = () => {}; };

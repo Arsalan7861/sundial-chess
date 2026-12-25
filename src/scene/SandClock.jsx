@@ -39,7 +39,7 @@ function Glass({ q, look, brass }) {
     if (q.a !== q.want || q.v) { if (calm) { q.a = q.want; q.v = 0; } else for (let k = 0; k < 4; k++) { q.v += ((q.want - q.a) * 130 - q.v * 13) * dt / 4; q.a += q.v * dt / 4; } if (Math.abs(q.v) < .004 && Math.abs(q.want - q.a) < .0006) { q.a = q.want; q.v = 0; } else keep(); due.shadows = due.mirror = true; t.current.rotation.z = q.a; }
     const left = Math.max(0, clockOf(q.side)), f = clamp(left / app.limit), flow = on === q.side && Math.abs(q.a) < .35 && left > 0 ? 1 : 0; u.uUp.value.set(Math.sin(q.a), Math.cos(q.a)); u.uTop.value = cap(f * .86); u.uBot.value = cap((1 - f) * .86);
     if (u.uFlow.value !== flow) { const n = u.uFlow.value + (flow - u.uFlow.value) * Math.min(1, dt * 7); u.uFlow.value = Math.abs(flow - n) < .01 ? flow : n; keep(); }
-    u.uHot.value = left < 20000 && !app.out ? (on === q.side ? .28 + .22 * Math.sin(U.sand.value * (left < 10000 ? 11 : 6)) : .12) : 0; stream.current.visible = !!flow && !q.broken; stream.current.scale.y = Math.max(.02, BULB - Math.max(-R, u.uBot.value)); if (flow) run.sand = true;
+    u.uHot.value = left < 20000 && !app.out ? (on === q.side ? .28 + .22 * Math.sin(U.sand.value * (left < 10000 ? 11 : 6)) : .12) : 0; stream.current.visible = !!flow && !q.broken; stream.current.scale.y = Math.max(.02, BULB - Math.max(-R, u.uBot.value)); if (flow) run.half = true;
   }, 4);
   return <group ref={g => { t.current = q.group = g; }} position-y={AXLE}>
     <mesh ref={sand} geometry={s.sand} {...solid}><meshStandardMaterial color={look.lamp[i]} roughness={.95} side={THREE.DoubleSide} onBeforeCompile={cut} customProgramCacheKey={() => 'sand'} /></mesh>

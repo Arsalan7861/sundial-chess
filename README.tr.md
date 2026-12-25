@@ -56,7 +56,7 @@ Bu komut oyunu yerel bir adreste açar ve kaydettiğin her değişikliği hemen 
 | Komut | Neyi test eder |
 |---|---|
 | `npm test` | Tarayıcı olmadan kurallar, bilgisayar oyuncu, şifreleme, bağlantı, metinler ve müzik |
-| `npm run test:scene` | Görüntü: hiçbir şey kıpırdamazken durması, çok oyundan sonra belleğin artmaması, ekran kartı görüntüyü bırakırsa geri gelmesi |
+| `npm run test:scene` | Görüntü: oyuncu düşünürken sürmesi, uzun süre kimse yokken durması, çok oyundan sonra belleğin artmaması, ekran kartı görüntüyü bırakırsa geri gelmesi |
 | `npm run test:players` | Gerçek tarayıcı pencereleri arasında online oyun |
 
 Son ikisi tarayıcı ister: `npx playwright install chromium`. Testlerin hiçbiri ses çıkarmaz.
@@ -68,4 +68,4 @@ Son ikisi tarayıcı ister: `npx playwright install chromium`. Testlerin hiçbir
 | `src/ui/` | React ile yazılmış arayüz |
 | `src/scene/` | React Three Fiber ile yazılmış 3D sahne |
 
-Sahne yalnızca bir şey kıpırdarken çizilir. Son hareketten birkaç saniye sonra su durulur ve yeni bir şey olana kadar çizim durur.
+Sen hamleni düşünürken dünya canlı kalır. Üç dakika boyunca hamle ya da dokunma olmazsa sahne yarı sayıda kareyle çizilir, on beş dakika daha geçerse yeni bir şey olana kadar durur. Gizli sekmede hiç çizim yapılmaz.

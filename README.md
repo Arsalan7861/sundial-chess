@@ -56,7 +56,7 @@ This opens the game at a local address and shows each change as you save it. `np
 | Command | What it tests |
 |---|---|
 | `npm test` | Rules, computer player, encryption, connection, words and music, without a browser |
-| `npm run test:scene` | The picture: that it rests when nothing moves, uses no more memory after many games, and comes back if the graphics card drops it |
+| `npm run test:scene` | The picture: that it goes on while a player thinks and rests when nobody is there, uses no more memory after many games, and comes back if the graphics card drops it |
 | `npm run test:players` | Online games between real browser windows |
 
 The last two need a browser: `npx playwright install chromium`. None of the tests make a sound.
@@ -68,4 +68,4 @@ The last two need a browser: `npx playwright install chromium`. None of the test
 | `src/ui/` | The interface, in React |
 | `src/scene/` | The 3D scene, in React Three Fiber |
 
-The scene draws a picture only when something moves. A few seconds after the last move, the water comes to rest and drawing stops until something happens again.
+The world stays alive while you think about your move. After three minutes without a move or a touch, the scene draws half as many pictures, and fifteen minutes later it rests until something happens again. In a hidden tab it draws nothing.

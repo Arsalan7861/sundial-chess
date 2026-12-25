@@ -31,7 +31,7 @@ export function holdHands(canvas, camera, rig) {
     if (g) { drop(true); if (!g.moved && g.again) choose(g.s); return; }
     if (far < 8 && e.button === 0) { const s = find(e); if (s >= 0) { app.cursor = s; choose(s); } else if (app.picked >= 0) choose(app.picked); }
   }
-  const cancel = () => { down = null; rig.free(); if (hands.grab) drop(false); }, away = () => { if (!hands.grab) over(-1); }, wind = () => stir(app.mode === 'title' ? 45000 : undefined);
+  const cancel = () => { down = null; rig.free(); if (hands.grab) drop(false); }, away = () => { if (!hands.grab) over(-1); }, wind = () => stir();
   const heard = [[ground, 'pointerdown', press, true], [ground, 'pointermove', wind], [canvas, 'pointermove', move], [canvas, 'pointerup', up], [canvas, 'pointercancel', cancel], [canvas, 'pointerleave', away], [canvas, 'wheel', () => stir(), { passive: true }]];
   heard.forEach(([el, ...a]) => el.addEventListener(...a)); return () => { heard.forEach(([el, ...a]) => el.removeEventListener(...a)); hands.grab = null; hands.hover = -1; };
 }

@@ -18,10 +18,11 @@ export const U = { noiseMap: { value: null }, zenith: color(), mid: color(), low
 export const DYE = { coat: [new THREE.Color(), new THREE.Color()], lamp: [new THREE.Color(), new THREE.Color()], trim: new THREE.Color(), dust: new THREE.Color() };
 
 /* ---------- Frames ---------- */
-export const run = { invalidate() {}, now: performance.now(), dt: 0, raw: 0, more: false, sand: false, flow: calm ? 0 : 1, quietAt: 0, frames: 0, width: 1, height: 1, px: 1 };
+export const run = { invalidate() {}, now: performance.now(), dt: 0, raw: 0, more: false, half: false, flow: calm ? 0 : 1, quietAt: 0, frames: 0, width: 1, height: 1, px: 1 };
 export const wake = () => run.invalidate(), keep = () => { run.more = true; };
-// Something is going on: the wind blows, waves run. A while after the last move or touch the world comes to rest, and then no pictures are drawn.
-export const stir = (ms = 4000) => { run.quietAt = Math.max(run.quietAt, performance.now() + ms); wake(); };
+// The wind blows and waves run as long as somebody is there: a world that stops while a player thinks looks as if the game had hung.
+// Three minutes after the last move or touch every second picture is left out, and when nobody has come back for AWAY more, the world rests.
+export const AWAY = 9e5, stir = (ms = 18e4) => { run.quietAt = Math.max(run.quietAt, performance.now() + ms); wake(); };
 export const due = { sky: true, sun: false, shadows: true, mirror: true };                // what the next picture has to make anew
 
 const tweens = new Set();

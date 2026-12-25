@@ -27,7 +27,7 @@ export function makeRig(camera, canvas) {
   }
   return {
     orbit, free, settle, home: ms => fly(home(app.facing), ms, middle()), stop() { flight++; flying = false; }, get flying() { return flying; },
-    title() { flight++; flying = false; orbit.enabled = false; inset = 0; stir(45000); },
+    title() { flight++; flying = false; orbit.enabled = false; inset = 0; stir(); },
     lapse() { flight++; flying = false; orbit.enabled = false; orbit.maxDistance = 90; lapseAt = run.now = performance.now(); },
     toKing(s) { const a = shadowAngle(view.hour), narrow = camera.aspect < .9; fly({ az: Math.atan2(-Math.cos(a), -Math.sin(a)), pol: 1.45, dist: narrow ? 21 : 13.5 }, 3000, at(s).multiplyScalar(.6).setY(narrow ? .2 : .55)); },
     resized() { camera.aspect = run.width / run.height; camera.updateProjectionMatrix(); const was = shape; shape = run.width + 'x' + run.height; if (was && was !== shape && app.mode === 'play' && (!app.over || (app.over.why !== 'mate' && app.ended))) settle(); },
